@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 RAW=$(mktemp -d)
 trap 'rm -rf "$RAW"' EXIT
 
-bunx -y @openapitools/openapi-generator-cli generate \
+pnpm dlx @openapitools/openapi-generator-cli generate \
   -i spec/server-v1.json -g python -o "$RAW" \
   --additional-properties=packageName=torii_backend.generated,projectName=torii-backend-generated,library=urllib3
 
