@@ -37,7 +37,7 @@ class UserSessionResponse(BaseModel):
     created_at: datetime = Field(description="When this session was created (ISO-8601 UTC).", alias="createdAt")
     expires_at: datetime = Field(description="When this session expires (ISO-8601 UTC).", alias="expiresAt")
     last_used_at: datetime = Field(description="When this session was last seen by the API (ISO-8601 UTC).", alias="lastUsedAt")
-    active_organization_id: Optional[UUID] = Field(default=None, description="Active organization pinned to this session (`org_id` claim on re-mint).", alias="activeOrganizationId")
+    active_organization_id: Optional[UUID] = Field(default=None, description="Active organization pinned to this session (the `o` claim on re-mint).", alias="activeOrganizationId")
     impersonated_by: Optional[UUID] = Field(default=None, description="Platform user behind this session when it was established via impersonation; null for normal sign-ins.", alias="impersonatedBy")
     __properties: ClassVar[List[str]] = ["id", "userId", "environmentId", "userAgent", "ipAddress", "createdAt", "expiresAt", "lastUsedAt", "activeOrganizationId", "impersonatedBy"]
 
