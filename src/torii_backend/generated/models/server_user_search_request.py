@@ -36,7 +36,8 @@ class ServerUserSearchRequest(BaseModel):
     statuses: Optional[List[StrictStr]] = Field(default=None, description="Filter by user status. Returns users matching any of the supplied statuses.")
     created_after: Optional[datetime] = Field(default=None, description="Only return users created at or after this instant (ISO-8601 UTC).", alias="createdAfter")
     created_before: Optional[datetime] = Field(default=None, description="Only return users created at or before this instant (ISO-8601 UTC).", alias="createdBefore")
-    __properties: ClassVar[List[str]] = ["name", "userIds", "emailAddresses", "email", "statuses", "createdAfter", "createdBefore"]
+    organization_id: Optional[UUID] = Field(default=None, description="Only return members of this organization. An organization from another environment matches nobody. Not an id-selector: it is applied as a membership semi-join, so it is never capped and always ANDs with the rest of the filters.", alias="organizationId")
+    __properties: ClassVar[List[str]] = ["name", "userIds", "emailAddresses", "email", "statuses", "createdAfter", "createdBefore", "organizationId"]
 
     @field_validator('statuses')
     def statuses_validate_enum(cls, value):
@@ -108,6 +109,11 @@ class ServerUserSearchRequest(BaseModel):
         if self.created_before is None and "created_before" in self.model_fields_set:
             _dict['createdBefore'] = None
 
+        # set to None if organization_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.organization_id is None and "organization_id" in self.model_fields_set:
+            _dict['organizationId'] = None
+
         return _dict
 
     @classmethod
@@ -126,7 +132,8 @@ class ServerUserSearchRequest(BaseModel):
             "email": obj.get("email"),
             "statuses": obj.get("statuses"),
             "createdAfter": obj.get("createdAfter"),
-            "createdBefore": obj.get("createdBefore")
+            "createdBefore": obj.get("createdBefore"),
+            "organizationId": obj.get("organizationId")
         })
         return _obj
 
