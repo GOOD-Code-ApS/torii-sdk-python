@@ -46,21 +46,55 @@ class UsersClient:
         limit: int | None = None,
         cursor: str | UUID | None = None,
         name: str | None = None,
+        user_ids: list[str | UUID] | None = None,
+        email_addresses: list[str] | None = None,
         email: str | None = None,
         statuses: list[str] | None = None,
         created_after: str | datetime | None = None,
         created_before: str | datetime | None = None,
+        organization_id: str | UUID | None = None,
     ) -> CursorPageResponseServerUserResponse:
         """Search users. Server-side cursor-paginated; loop with the
-        returned ``next_cursor`` until ``has_more`` is False."""
-        search = ServerUserSearchRequest.from_dict(
-            {
-                "name": name,
-                "email": email,
-                "statuses": statuses,
-                "createdAfter": created_after,
-                "createdBefore": created_before,
-            }
+        returned ``next_cursor`` until ``has_more`` is False.
+
+        Three of these are id-selectors, AND-combined when more than one is
+        given (an empty list returns an empty page):
+
+        * ``user_ids`` — batch fetch by id, at most 100 per call.
+        * ``email_addresses`` — exact, case-insensitive address lookup, at most
+          100. Prefer this over ``email`` when you know the address: ``email``
+          is a substring match, so ``"a@b.com"`` also matches ``"xa@b.com"``.
+        * ``email`` — substring match on the primary email.
+
+        ``organization_id`` is a membership filter rather than an id-selector,
+        so it is never capped.
+        """
+        # Only the filters the caller actually passed may reach the wire, so an
+        # omitted one must stay absent rather than become an explicit null. The
+        # spec gives null its own MEANING on the nullable filters — `"name": null`
+        # matches users with no name — so sending nulls for everything the caller
+        # left out silently applies filters they never asked for.
+        #
+        # `model_validate` on a pre-filtered dict, deliberately NOT the generated
+        # `from_dict`: that helper passes all eight keys through `obj.get(...)`, so
+        # every field lands in `model_fields_set` and `to_dict()` then emits the
+        # nullable ones as explicit nulls. An empty LIST is a real value the server
+        # documents ("matches nobody") and is kept.
+        # No hand-coercion of ids: the model types them as UUID, so pydantic
+        # validates a `str` or a `UUID` alike (and rejects a malformed one here,
+        # at the call site, rather than as a server 400).
+        fields = {
+            "name": name,
+            "userIds": user_ids,
+            "emailAddresses": email_addresses,
+            "email": email,
+            "statuses": statuses,
+            "createdAfter": created_after,
+            "createdBefore": created_before,
+            "organizationId": organization_id,
+        }
+        search = ServerUserSearchRequest.model_validate(
+            {key: value for key, value in fields.items() if value is not None}
         )
         with _translate_api_error():
             return self._api.search_users(
