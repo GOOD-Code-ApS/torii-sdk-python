@@ -93,7 +93,11 @@ class InvitationsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "EnvironmentInvitationResponse",
+            '201': "EnvironmentInvitationResponse",
+            '400': "ProblemDetail",
+            '401': "ProblemDetail",
+            '409': "ProblemDetail",
+            '429': "ProblemDetail",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -159,7 +163,11 @@ class InvitationsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "EnvironmentInvitationResponse",
+            '201': "EnvironmentInvitationResponse",
+            '400': "ProblemDetail",
+            '401': "ProblemDetail",
+            '409': "ProblemDetail",
+            '429': "ProblemDetail",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -225,7 +233,11 @@ class InvitationsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "EnvironmentInvitationResponse",
+            '201': "EnvironmentInvitationResponse",
+            '400': "ProblemDetail",
+            '401': "ProblemDetail",
+            '409': "ProblemDetail",
+            '429': "ProblemDetail",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -270,7 +282,8 @@ class InvitationsApi:
         if 'Accept' not in _header_params:
             _header_params['Accept'] = self.api_client.select_header_accept(
                 [
-                    'application/json'
+                    'application/json', 
+                    'application/problem+json'
                 ]
             )
 

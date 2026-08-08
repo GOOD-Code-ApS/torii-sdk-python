@@ -31,7 +31,7 @@ class ServerImpersonationTokenRequest(BaseModel):
     """ # noqa: E501
     actor_user_id: UUID = Field(description="The principal the impersonation is on behalf of (recorded for accountability). Must be a user in this environment.", alias="actorUserId")
     reason: Annotated[str, Field(min_length=0, strict=True, max_length=500)] = Field(description="Mandatory justification (GDPR purpose limitation); recorded in the audit log on mint and redeem.")
-    redirect_url: Optional[StrictStr] = Field(default=None, description="Optional post-redeem landing URL for the `url` redeem link; its origin must be in the environment's allowed origins. Omit to default to the environment's first non-wildcard allowed origin.", alias="redirectUrl")
+    redirect_url: Optional[StrictStr] = Field(default=None, description="Optional post-redeem landing URL for the `url` redeem link; its origin must be in the environment's allowed origins. Unlike the dashboard link this plane appends nothing to it, so a fragment is fine. Omit to use the environment's configured impersonation landing URL.", alias="redirectUrl")
     expires_in_seconds: Optional[Annotated[int, Field(le=600, strict=True, ge=60)]] = Field(default=None, description="Optional token lifetime in seconds, 60..600. Omit for the 600s default.", alias="expiresInSeconds")
     __properties: ClassVar[List[str]] = ["actorUserId", "reason", "redirectUrl", "expiresInSeconds"]
 

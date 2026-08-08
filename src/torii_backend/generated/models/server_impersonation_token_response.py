@@ -29,7 +29,7 @@ class ServerImpersonationTokenResponse(BaseModel):
     """ # noqa: E501
     token: StrictStr = Field(description="The single-use token. Redeem via POST /_torii/auth/session/impersonate, or hand the ready-to-use `url` to an operator.")
     expires_in_seconds: StrictInt = Field(description="The token's lifetime in seconds (the resolved value after any override).", alias="expiresInSeconds")
-    url: Optional[StrictStr] = Field(default=None, description="A ready-to-use, navigable redeem link on the environment's Frontend API host. Opening it in a browser establishes the impersonated session and redirects to the landing URL. Backed by the same single-use token. Null when no landing URL could be resolved: no `redirectUrl` given and the environment has no concrete allowed origin other than the hosted portal's own — redeem the `token` via POST instead.")
+    url: Optional[StrictStr] = Field(default=None, description="A ready-to-use, navigable redeem link on the environment's Frontend API host. Opening it in a browser establishes the impersonated session and redirects to the landing URL. Backed by the same single-use token. Null when no landing URL could be resolved: no `redirectUrl` given and the environment has no impersonation landing URL configured — redeem the `token` via POST instead.")
     __properties: ClassVar[List[str]] = ["token", "expiresInSeconds", "url"]
 
     model_config = ConfigDict(
