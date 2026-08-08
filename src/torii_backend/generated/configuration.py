@@ -215,7 +215,7 @@ class Configuration:
     ) -> None:
         """Constructor
         """
-        self._base_path = "https://api.torii.so" if host is None else host
+        self._base_path = "https://api.toriiauth.eu" if host is None else host
         """Default Base url
         """
         self.server_index = 0 if server_index is None and host is None else server_index
@@ -543,7 +543,7 @@ class Configuration:
         """
         return [
             {
-                'url': "https://api.torii.so",
+                'url': "https://api.toriiauth.eu",
                 'description': "Production backend API",
             }
         ]
