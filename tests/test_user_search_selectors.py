@@ -154,3 +154,34 @@ def test_a_single_filter_does_not_drag_nulls_along() -> None:
     # The regression that mattered most: a null `name` here means "users with no
     # name", so the caller's email search would have missed every named user.
     assert _wire(api) == {"email": "partial"}
+
+
+def test_an_explicit_none_name_still_selects_users_with_no_name() -> None:
+    """`name` is tri-state: omitted, a string, or an explicit null.
+
+    Filtering the payload on `is not None` (as every other field is) would have made
+    this filter unreachable from the SDK — the fix for defect 2 would have traded a
+    wrong default for a missing capability. The server defines an explicit null here
+    as `name IS NULL`, so it has to survive to the wire.
+    """
+    api = _RecordingApi()
+
+    UsersClient(api).list(name=None)
+
+    assert _wire(api) == {"name": None}
+
+
+def test_omitting_name_is_distinguishable_from_passing_none() -> None:
+    """The pairing that makes the test above mean something.
+
+    Asserted together because either alone is satisfiable by a broken
+    implementation: always-send passes the None case, always-drop passes this one.
+    """
+    omitted = _RecordingApi()
+    UsersClient(omitted).list(email="a@b.com")
+
+    explicit = _RecordingApi()
+    UsersClient(explicit).list(email="a@b.com", name=None)
+
+    assert _wire(omitted) == {"email": "a@b.com"}
+    assert _wire(explicit) == {"email": "a@b.com", "name": None}

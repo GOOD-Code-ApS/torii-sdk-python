@@ -35,6 +35,12 @@ from torii_backend.generated.models import (
 
 DEFAULT_API_URL = "https://api.torii.so"
 
+# Distinguishes "argument not passed" from "argument passed as None", for the one
+# search filter where an explicit null is itself a meaningful value: the API defines
+# `"name": null` as "match users with no name". A plain `None` default would make that
+# filter unreachable, and sending it unconditionally is the bug this file just fixed.
+_UNSET: Any = object()
+
 
 class UsersClient:
     def __init__(self, api: ServerUsersApi) -> None:
@@ -45,7 +51,7 @@ class UsersClient:
         *,
         limit: int | None = None,
         cursor: str | UUID | None = None,
-        name: str | None = None,
+        name: str | None = _UNSET,
         user_ids: list[str | UUID] | None = None,
         email_addresses: list[str] | None = None,
         email: str | None = None,
@@ -68,6 +74,14 @@ class UsersClient:
 
         ``organization_id`` is a membership filter rather than an id-selector,
         so it is never capped.
+
+        ``name`` is TRI-STATE, like the ``name`` on :meth:`update`. Omit it for no
+        name filter; pass a string to substring-match; pass ``None`` explicitly to
+        select users who have NO name, which is what the API defines an explicit
+        null on this field to mean. Omitting it and passing ``None`` therefore
+        cannot be the same thing, hence the sentinel rather than a ``None``
+        default — the whole bug this replaced was every omitted filter arriving as
+        an explicit null, which silently applied ``name IS NULL`` to every search.
         """
         # Only the filters the caller actually passed may reach the wire, so an
         # omitted one must stay absent rather than become an explicit null. The
@@ -83,8 +97,11 @@ class UsersClient:
         # No hand-coercion of ids: the model types them as UUID, so pydantic
         # validates a `str` or a `UUID` alike (and rejects a malformed one here,
         # at the call site, rather than as a server 400).
+        #
+        # `name` is filtered on the _UNSET sentinel, not on None, because an explicit
+        # None is a REAL value for it ("users with no name"). Every other field here
+        # has no null meaning, so None means "not passed" for those.
         fields = {
-            "name": name,
             "userIds": user_ids,
             "emailAddresses": email_addresses,
             "email": email,
@@ -93,9 +110,10 @@ class UsersClient:
             "createdBefore": created_before,
             "organizationId": organization_id,
         }
-        search = ServerUserSearchRequest.model_validate(
-            {key: value for key, value in fields.items() if value is not None}
-        )
+        payload: dict[str, Any] = {key: value for key, value in fields.items() if value is not None}
+        if name is not _UNSET:
+            payload["name"] = name
+        search = ServerUserSearchRequest.model_validate(payload)
         with _translate_api_error():
             return self._api.search_users(
                 limit=limit,
