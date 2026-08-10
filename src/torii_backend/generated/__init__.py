@@ -41,6 +41,7 @@ __all__ = [
     "CursorPageResponseServerOrganizationResponse",
     "CursorPageResponseServerUserOrganizationResponse",
     "CursorPageResponseServerUserResponse",
+    "EnvironmentInvitationDetailResponse",
     "EnvironmentInvitationResponse",
     "ProblemDetail",
     "ServerImpersonationTokenRequest",
@@ -51,6 +52,7 @@ __all__ = [
     "ServerUserResponse",
     "ServerUserSearchRequest",
     "SetAllowedOriginsRequest",
+    "UpdateEnvironmentInvitationMetadataRequest",
     "UpdateOrganizationMetadataRequest",
     "UpdateUserMetadataRequest",
     "UpdateUserRequest",
@@ -85,6 +87,7 @@ from torii_backend.generated.models.cursor_page_response_server_organization_mem
 from torii_backend.generated.models.cursor_page_response_server_organization_response import CursorPageResponseServerOrganizationResponse as CursorPageResponseServerOrganizationResponse
 from torii_backend.generated.models.cursor_page_response_server_user_organization_response import CursorPageResponseServerUserOrganizationResponse as CursorPageResponseServerUserOrganizationResponse
 from torii_backend.generated.models.cursor_page_response_server_user_response import CursorPageResponseServerUserResponse as CursorPageResponseServerUserResponse
+from torii_backend.generated.models.environment_invitation_detail_response import EnvironmentInvitationDetailResponse as EnvironmentInvitationDetailResponse
 from torii_backend.generated.models.environment_invitation_response import EnvironmentInvitationResponse as EnvironmentInvitationResponse
 from torii_backend.generated.models.problem_detail import ProblemDetail as ProblemDetail
 from torii_backend.generated.models.server_impersonation_token_request import ServerImpersonationTokenRequest as ServerImpersonationTokenRequest
@@ -95,6 +98,7 @@ from torii_backend.generated.models.server_user_organization_response import Ser
 from torii_backend.generated.models.server_user_response import ServerUserResponse as ServerUserResponse
 from torii_backend.generated.models.server_user_search_request import ServerUserSearchRequest as ServerUserSearchRequest
 from torii_backend.generated.models.set_allowed_origins_request import SetAllowedOriginsRequest as SetAllowedOriginsRequest
+from torii_backend.generated.models.update_environment_invitation_metadata_request import UpdateEnvironmentInvitationMetadataRequest as UpdateEnvironmentInvitationMetadataRequest
 from torii_backend.generated.models.update_organization_metadata_request import UpdateOrganizationMetadataRequest as UpdateOrganizationMetadataRequest
 from torii_backend.generated.models.update_user_metadata_request import UpdateUserMetadataRequest as UpdateUserMetadataRequest
 from torii_backend.generated.models.update_user_request import UpdateUserRequest as UpdateUserRequest
